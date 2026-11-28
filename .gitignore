@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Release signing: локальный keystore и пароли не попадают в git
+/android/key.properties
+*.jks
+*.keystore
