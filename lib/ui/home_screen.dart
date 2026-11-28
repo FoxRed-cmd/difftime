@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/city_repository.dart';
+import '../data/selection_store.dart';
 import '../domain/city.dart';
 import '../domain/screen_state.dart';
 import 'city_field.dart';
@@ -16,9 +17,13 @@ class HomeScreen extends StatefulWidget {
     this.initialFirst,
     this.initialSecond,
     this.clock,
+    this.store,
   });
 
   final CityRepository repository;
+
+  /// Хранилище выбора; `null` — выбор не запоминается (например, в тестах).
+  final SelectionStore? store;
 
   /// Город верхнего поля при открытии экрана.
   final City? initialFirst;
@@ -75,6 +80,14 @@ class _HomeScreenState extends State<HomeScreen> {
         _second = selected;
       }
     });
+    await _saveSelection();
+  }
+
+  /// Запоминает текущую пару идентификаторов без отдельной кнопки.
+  Future<void> _saveSelection() async {
+    await widget.store?.save(
+      SelectedCityIds(first: _first?.id, second: _second?.id),
+    );
   }
 
   @override
@@ -102,14 +115,20 @@ class _HomeScreenState extends State<HomeScreen> {
               label: 'Первый город',
               moment: firstMoment,
               onTap: () => _pickCity(first: true),
-              onClear: () => setState(() => _first = null),
+              onClear: () {
+                setState(() => _first = null);
+                unawaited(_saveSelection());
+              },
             ),
             const SizedBox(height: 12),
             CityField(
               label: 'Второй город',
               moment: secondMoment,
               onTap: () => _pickCity(first: false),
-              onClear: () => setState(() => _second = null),
+              onClear: () {
+                setState(() => _second = null);
+                unawaited(_saveSelection());
+              },
             ),
             const SizedBox(height: 24),
             if (!bothSelected)
