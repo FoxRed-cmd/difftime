@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'app.dart';
 import 'data/city_repository.dart';
+import 'data/selection_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,5 +12,15 @@ Future<void> main() async {
   // падает часть справочника.
   tzdata.initializeTimeZones();
   final repository = await CityRepository.load(rootBundle);
-  runApp(TimeShiftApp(repository: repository));
+  final store = SharedPreferencesSelectionStore();
+  final saved = await store.load();
+  final selected = resolveSelectedCities(saved, repository);
+  runApp(
+    TimeShiftApp(
+      repository: repository,
+      store: store,
+      initialFirst: selected.first,
+      initialSecond: selected.second,
+    ),
+  );
 }
