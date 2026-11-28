@@ -8,6 +8,7 @@ import '../domain/screen_state.dart';
 import 'about_screen.dart';
 import 'city_field.dart';
 import 'city_picker_sheet.dart';
+import 'conversion_table.dart';
 
 /// Главный экран: два поля выбора города и текущее время в них.
 class HomeScreen extends StatefulWidget {
@@ -104,7 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final secondMoment =
         screenState?.second ??
         (second == null ? null : cityMomentAt(second, _now));
-    final bothSelected = screenState != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onClear: () => setState(() => _second = null),
             ),
             const SizedBox(height: 24),
-            if (!bothSelected)
+            if (screenState == null || first == null || second == null)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(
@@ -144,6 +144,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
+              )
+            else
+              ConversionTable(
+                rows: screenState.rows,
+                firstCityName: first.name,
+                secondCityName: second.name,
               ),
           ],
         ),

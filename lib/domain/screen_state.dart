@@ -24,12 +24,50 @@ class CityMoment {
   final String zoneLabel;
 }
 
+/// Строка таблицы пересчёта: один и тот же абсолютный момент в обоих поясах.
+class ConversionRow {
+  const ConversionRow({
+    required this.firstLocal,
+    required this.secondLocal,
+    required this.firstClock,
+    required this.secondClock,
+    required this.firstWeekday,
+    required this.secondWeekday,
+    required this.isCurrent,
+  });
+
+  final tz.TZDateTime firstLocal;
+  final tz.TZDateTime secondLocal;
+
+  /// `ЧЧ:ММ` в первом городе.
+  final String firstClock;
+
+  /// `ЧЧ:ММ` во втором городе.
+  final String secondClock;
+
+  /// Сокращённый день недели в первом городе (`Пн`…`Вс`).
+  final String firstWeekday;
+
+  /// Сокращённый день недели во втором городе.
+  final String secondWeekday;
+
+  /// Строка содержит текущий момент.
+  final bool isCurrent;
+}
+
 /// Состояние экрана для двух городов в конкретный момент.
 class ScreenState {
-  const ScreenState({required this.first, required this.second});
+  const ScreenState({
+    required this.first,
+    required this.second,
+    required this.rows,
+  });
 
   final CityMoment first;
   final CityMoment second;
+
+  /// Таблица пересчёта на 24 часа вперёд от текущего часа первого города.
+  final List<ConversionRow> rows;
 }
 
 /// Время города [city] в момент [now].
@@ -46,6 +84,49 @@ CityMoment cityMomentAt(City city, DateTime now) {
   );
 }
 
+/// Таблица пересчёта: 24 строки от текущего часа [first] с шагом в час.
+///
+/// Строка `i` — момент «текущий час первого города плюс `i` часов» как
+/// абсолютная длительность, поэтому смена суток и переходы поясов видны
+/// прямо в таблице.
+List<ConversionRow> buildConversionRows(City first, City second, DateTime now) {
+  final firstLocation = tz.getLocation(first.timeZoneId);
+  final secondLocation = tz.getLocation(second.timeZoneId);
+  final nowInFirst = tz.TZDateTime.from(now, firstLocation);
+  final start = tz.TZDateTime(
+    firstLocation,
+    nowInFirst.year,
+    nowInFirst.month,
+    nowInFirst.day,
+    nowInFirst.hour,
+  );
+
+  return [
+    for (var i = 0; i < 24; i++)
+      _rowAt(start.add(Duration(hours: i)), firstLocation, secondLocation, now),
+  ];
+}
+
+ConversionRow _rowAt(
+  tz.TZDateTime moment,
+  tz.Location firstLocation,
+  tz.Location secondLocation,
+  DateTime now,
+) {
+  final firstLocal = tz.TZDateTime.from(moment, firstLocation);
+  final secondLocal = tz.TZDateTime.from(moment, secondLocation);
+  final rowEnd = moment.add(const Duration(hours: 1));
+  return ConversionRow(
+    firstLocal: firstLocal,
+    secondLocal: secondLocal,
+    firstClock: formatClock(firstLocal),
+    secondClock: formatClock(secondLocal),
+    firstWeekday: weekdayShort(firstLocal),
+    secondWeekday: weekdayShort(secondLocal),
+    isCurrent: !now.isBefore(moment) && now.isBefore(rowEnd),
+  );
+}
+
 /// Главный шов: состояние экрана из первого города, второго города и момента.
 ScreenState buildScreenState({
   required City first,
@@ -55,5 +136,6 @@ ScreenState buildScreenState({
   return ScreenState(
     first: cityMomentAt(first, now),
     second: cityMomentAt(second, now),
+    rows: buildConversionRows(first, second, now),
   );
 }

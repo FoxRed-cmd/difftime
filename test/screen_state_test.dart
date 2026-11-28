@@ -104,6 +104,73 @@ void main() {
     expect(state.first.local, isA<tz.TZDateTime>());
   });
 
+  test(
+    'таблица начинается с текущего часа первого города, длиной 24 строки',
+    () {
+      final state = buildScreenState(
+        first: moscow,
+        second: anadyr,
+        now: DateTime.utc(2026, 1, 15, 20, 30),
+      );
+
+      expect(state.rows, hasLength(24));
+      expect(state.rows.first.firstClock, '23:00');
+      expect(state.rows.first.secondClock, '08:00');
+      expect(
+        state.rows.last.firstLocal.difference(state.rows.first.firstLocal),
+        const Duration(hours: 23),
+      );
+      expect(
+        state.rows.last.secondLocal.difference(state.rows.first.secondLocal),
+        const Duration(hours: 23),
+      );
+    },
+  );
+
+  test('в строках сокращённый день недели, смена дня видна в таблице', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: anadyr,
+      now: DateTime.utc(2026, 1, 17, 20, 30),
+    );
+
+    expect(state.rows.first.firstWeekday, 'Сб');
+    expect(state.rows.first.secondWeekday, 'Вс');
+    expect(state.rows[1].firstWeekday, 'Вс');
+    expect(state.rows[1].secondWeekday, 'Вс');
+    expect(
+      state.rows.map((row) => row.firstWeekday).toSet(),
+      containsAll(<String>['Сб', 'Вс']),
+    );
+  });
+
+  test(
+    'подсвечена ровно одна строка — та, в которую попадает текущий момент',
+    () {
+      final state = buildScreenState(
+        first: moscow,
+        second: anadyr,
+        now: DateTime.utc(2026, 1, 15, 20, 30),
+      );
+
+      expect(state.rows.where((row) => row.isCurrent), hasLength(1));
+      expect(state.rows.first.isCurrent, isTrue);
+    },
+  );
+
+  test('около полуночи дни недели верны в обеих колонках', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: anadyr,
+      now: DateTime.utc(2026, 1, 15, 20, 0),
+    );
+
+    expect(state.rows.first.firstClock, '23:00');
+    expect(state.rows.first.firstWeekday, 'Чт');
+    expect(state.rows.first.secondClock, '08:00');
+    expect(state.rows.first.secondWeekday, 'Пт');
+  });
+
   test('получасовой пояс подписывается с минутами', () {
     final kolkata = city(
       id: 4,
