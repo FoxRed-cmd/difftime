@@ -43,6 +43,18 @@ final kaliningrad = city(
   region: 'Калининградская область',
   timeZoneId: 'Europe/Kaliningrad',
 );
+final kamchatka = city(
+  id: 4,
+  name: 'Петропавловск-Камчатский',
+  region: 'Камчатский край',
+  timeZoneId: 'Asia/Kamchatka',
+);
+final vladivostok = city(
+  id: 5,
+  name: 'Владивосток',
+  region: 'Приморский край',
+  timeZoneId: 'Asia/Vladivostok',
+);
 
 void main() {
   setUpAll(tzdata.initializeTimeZones);
@@ -186,5 +198,75 @@ void main() {
     );
 
     expect(state.first.zoneLabel, 'UTC +5:30');
+  });
+
+  test('разница считается по смещениям поясов, а не вычитанием дат', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: kaliningrad,
+      now: DateTime.utc(2026, 6, 1, 12),
+    );
+
+    expect(state.differenceMinutes, -60);
+    expect(state.differenceLabel, '\u22121 час');
+  });
+
+  test('разница от Калининграда до Камчатки — плюс 10 часов', () {
+    final state = buildScreenState(
+      first: kaliningrad,
+      second: kamchatka,
+      now: DateTime.utc(2026, 6, 1, 12),
+    );
+
+    expect(state.differenceMinutes, 600);
+    expect(state.differenceLabel, '+10 часов');
+  });
+
+  test('разница от Москвы до Анадыря — плюс 9 часов', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: anadyr,
+      now: DateTime.utc(2026, 6, 1, 12),
+    );
+
+    expect(state.differenceMinutes, 540);
+    expect(state.differenceLabel, '+9 часов');
+  });
+
+  test('разница от Владивостока до Калининграда — минус 8 часов', () {
+    // В смещениях 2026 года Владивосток — UTC+10, Калининград — UTC+2.
+    final state = buildScreenState(
+      first: vladivostok,
+      second: kaliningrad,
+      now: DateTime.utc(2026, 6, 1, 12),
+    );
+
+    expect(state.differenceMinutes, -480);
+    expect(state.differenceLabel, '\u22128 часов');
+  });
+
+  test('одинаковые города дают ноль без ошибки', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: moscow,
+      now: DateTime.utc(2026, 6, 1, 12),
+    );
+
+    expect(state.differenceMinutes, 0);
+    expect(state.differenceLabel, '0');
+  });
+
+  test('разница не меняется через полночь и сутки', () {
+    // 23:30 по Москве — это 20:30 UTC, у Калининграда 22:30.
+    final state = buildScreenState(
+      first: moscow,
+      second: kaliningrad,
+      now: DateTime.utc(2026, 6, 1, 20, 30),
+    );
+
+    expect(state.first.clock, '23:30');
+    expect(state.second.clock, '22:30');
+    expect(state.differenceMinutes, -60);
+    expect(state.differenceLabel, '\u22121 час');
   });
 }

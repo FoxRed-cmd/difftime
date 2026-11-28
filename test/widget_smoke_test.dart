@@ -39,8 +39,14 @@ final anadyr = city(
   region: 'Чукотский автономный округ',
   timeZoneId: 'Asia/Anadyr',
 );
+final kaliningrad = city(
+  id: 3,
+  name: 'Калининград',
+  region: 'Калининградская область',
+  timeZoneId: 'Europe/Kaliningrad',
+);
 
-final repository = CityRepository([moscow, anadyr]);
+final repository = CityRepository([moscow, anadyr, kaliningrad]);
 final fixedNow = DateTime.utc(2026, 6, 1, 9, 5);
 
 Future<void> pumpHome(WidgetTester tester, {City? first, City? second}) async {
@@ -98,7 +104,33 @@ void main() {
     await pumpHome(tester, first: moscow);
 
     expect(find.text('Выберите два города'), findsOneWidget);
+    expect(find.text('Разница во времени'), findsNothing);
     expect(find.text('Когда звонить'), findsNothing);
+  });
+
+  testWidgets('при двух городах видна плашка разницы', (tester) async {
+    await pumpHome(tester, first: moscow, second: anadyr);
+
+    expect(find.text('Разница во времени'), findsOneWidget);
+    expect(find.text('+9 часов'), findsOneWidget);
+    expect(find.textContaining('Второй город'), findsOneWidget);
+    expect(find.textContaining('на 9 часов позже'), findsOneWidget);
+    expect(find.text('Выберите два города'), findsNothing);
+  });
+
+  testWidgets('плашка показывает, что второй город отстаёт', (tester) async {
+    await pumpHome(tester, first: moscow, second: kaliningrad);
+
+    expect(find.text('\u22121 час'), findsOneWidget);
+    expect(find.textContaining('Второй город'), findsOneWidget);
+    expect(find.textContaining('на 1 час раньше'), findsOneWidget);
+  });
+
+  testWidgets('одинаковые города дают ноль на плашке', (tester) async {
+    await pumpHome(tester, first: moscow, second: moscow);
+
+    expect(find.text('0'), findsOneWidget);
+    expect(find.textContaining('тот же'), findsOneWidget);
   });
 
   testWidgets(
