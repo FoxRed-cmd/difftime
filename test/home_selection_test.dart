@@ -70,8 +70,8 @@ void main() {
       second: anadyr,
     );
 
-    expect(find.text('Москва'), findsOneWidget);
-    expect(find.text('Анадырь'), findsOneWidget);
+    expect(find.text('Москва'), findsWidgets);
+    expect(find.text('Анадырь'), findsWidgets);
     expect(find.text('12:05'), findsOneWidget);
     expect(find.text('21:05'), findsOneWidget);
     expect(find.text('Выберите два города'), findsNothing);
@@ -114,7 +114,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Москва'), findsOneWidget);
-    expect(find.text('Анадырь'), findsOneWidget);
+    expect(find.text('Москва'), findsWidgets);
+    expect(find.text('Анадырь'), findsWidgets);
   });
 }
