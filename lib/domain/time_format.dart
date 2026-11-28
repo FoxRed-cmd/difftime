@@ -7,6 +7,11 @@ String formatClock(DateTime moment) {
   return '$hours:$minutes';
 }
 
+/// Сокращённый день недели: `Пн`, `Вт`, …, `Вс`.
+String weekdayShort(DateTime moment) => _weekdaysShort[moment.weekday - 1];
+
+const _weekdaysShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
 /// Подпись часового пояса вида `UTC +3, MSK`.
 ///
 /// Аббревиатура добавляется только для осмысленных российских обозначений;
