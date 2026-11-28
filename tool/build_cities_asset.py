@@ -29,11 +29,15 @@ DEFAULT_OUTPUT = ROOT / "assets" / "cities.tsv"
 REGIONS_TSV = ROOT / "tool" / "regions_ru.tsv"
 
 UA_ADMIN1 = {"05", "14", "11", "20"}
-UA_OVERRIDE = {"UA.05": "Europe/Moscow", "UA.14": "Europe/Moscow"}
-UA_REGION_OVERRIDE = {
-    "Донецкая Народная Республика": "Europe/Moscow",
-    "Луганская Народная Республика": "Europe/Moscow",
+# Правило пояса для спорных строк: в дампе у ДНР, ЛНР, Крыма и Севастополя
+# Europe/Kyiv, фактическое время — московское. Оба режима сборки приводят
+# строку к русскому названию региона и зовут override_time_zone.
+MOSCOW_OVERRIDE_REGIONS = {
+    "Донецкая Народная Республика",
+    "Луганская Народная Республика",
 }
+KYIV_ZONE = "Europe/Kyiv"
+MOSCOW_ZONE = "Europe/Moscow"
 JUNK_ADMIN1 = {"", "00", "18", "JA"}
 CYR = re.compile(r"[А-Яа-яЁё]")
 COLUMNS = 9
@@ -81,8 +85,17 @@ def in_scope(country, admin1):
     return country == "RU" or (country == "UA" and admin1 in UA_ADMIN1)
 
 
-def region_key(country, admin1):
-    return f"{country}.{admin1}"
+def override_time_zone(country, region, time_zone):
+    """Пояс строки: ДНР, ЛНР и прочие строки с Europe/Kyiv получают Москву.
+
+    Единое правило для обоих режимов сборки: `region` — русское название
+    региона, поэтому режим `--from-tsv` и режим `--from-dumps` не расходятся.
+    """
+    if country == "UA" and region in MOSCOW_OVERRIDE_REGIONS:
+        return MOSCOW_ZONE
+    if time_zone == KYIV_ZONE:
+        return MOSCOW_ZONE
+    return time_zone
 
 
 def load_regions():
@@ -169,8 +182,8 @@ def validate(rows):
             problems.append(f"пустое имя у {row['id']}")
         if not row["timezone"].strip():
             problems.append(f"пустой пояс у {row['id']}")
-        if row["timezone"] == "Europe/Kyiv":
-            problems.append(f"Europe/Kyiv у {row['id']}")
+        if row["timezone"] == KYIV_ZONE:
+            problems.append(f"{KYIV_ZONE} у {row['id']}")
         if "\t" in row["name_ru"] or "\n" in row["name_ru"]:
             problems.append(f"табуляция в имени у {row['id']}")
     if problems:
@@ -201,10 +214,9 @@ def from_tsv(path):
                 }
             )
     for row in rows:
-        if row["country"] == "UA" and row["region"] in UA_REGION_OVERRIDE:
-            row["timezone"] = UA_REGION_OVERRIDE[row["region"]]
-        elif row["timezone"] == "Europe/Kyiv":
-            row["timezone"] = "Europe/Moscow"
+        row["timezone"] = override_time_zone(
+            row["country"], row["region"], row["timezone"]
+        )
     return rows
 
 
@@ -311,12 +323,7 @@ def from_dumps(directory):
         if region is None or key[0] + "." + key[1] not in known_codes:
             missing_regions.add(f"{key[0]}.{key[1]}")
             continue
-        time_zone = row["timezone"]
-        zone_key = region_key(row["country"], row["admin1"])
-        if zone_key in UA_OVERRIDE:
-            time_zone = UA_OVERRIDE[zone_key]
-        elif time_zone == "Europe/Kyiv":
-            time_zone = "Europe/Moscow"
+        time_zone = override_time_zone(row["country"], region, row["timezone"])
         if not time_zone:
             continue
         row.update(name_ru=name_ru, region=region, timezone=time_zone)

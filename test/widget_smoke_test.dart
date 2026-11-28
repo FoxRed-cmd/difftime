@@ -208,7 +208,7 @@ void main() {
   });
 
   testWidgets(
-    'из главного экрана открывается «О приложении» и можно вернуться',
+    '«О приложении» открывается из меню и можно вернуться',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -223,7 +223,10 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('О приложении'));
+      await tester.tap(find.byTooltip('Меню'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('О приложении'));
       await tester.pumpAndSettle();
 
       expect(
@@ -231,6 +234,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Версия приложения 1.0.0'), findsOneWidget);
+      expect(find.text('© GeoNames.org, 2026'), findsOneWidget);
 
       await tester.pageBack();
       await tester.pumpAndSettle();

@@ -126,14 +126,14 @@ void main() {
       );
 
       expect(state.rows, hasLength(24));
-      expect(state.rows.first.firstClock, '23:00');
-      expect(state.rows.first.secondClock, '08:00');
+      expect(state.rows.first.first.clock, '23:00');
+      expect(state.rows.first.second.clock, '08:00');
       expect(
-        state.rows.last.firstLocal.difference(state.rows.first.firstLocal),
+        state.rows.last.first.local.difference(state.rows.first.first.local),
         const Duration(hours: 23),
       );
       expect(
-        state.rows.last.secondLocal.difference(state.rows.first.secondLocal),
+        state.rows.last.second.local.difference(state.rows.first.second.local),
         const Duration(hours: 23),
       );
     },
@@ -146,12 +146,12 @@ void main() {
       now: DateTime.utc(2026, 1, 17, 20, 30),
     );
 
-    expect(state.rows.first.firstWeekday, 'Сб');
-    expect(state.rows.first.secondWeekday, 'Вс');
-    expect(state.rows[1].firstWeekday, 'Вс');
-    expect(state.rows[1].secondWeekday, 'Вс');
+    expect(state.rows.first.first.weekday, 'Сб');
+    expect(state.rows.first.second.weekday, 'Вс');
+    expect(state.rows[1].first.weekday, 'Вс');
+    expect(state.rows[1].second.weekday, 'Вс');
     expect(
-      state.rows.map((row) => row.firstWeekday).toSet(),
+      state.rows.map((row) => row.first.weekday).toSet(),
       containsAll(<String>['Сб', 'Вс']),
     );
   });
@@ -177,10 +177,10 @@ void main() {
       now: DateTime.utc(2026, 1, 15, 20, 0),
     );
 
-    expect(state.rows.first.firstClock, '23:00');
-    expect(state.rows.first.firstWeekday, 'Чт');
-    expect(state.rows.first.secondClock, '08:00');
-    expect(state.rows.first.secondWeekday, 'Пт');
+    expect(state.rows.first.first.clock, '23:00');
+    expect(state.rows.first.first.weekday, 'Чт');
+    expect(state.rows.first.second.clock, '08:00');
+    expect(state.rows.first.second.weekday, 'Пт');
   });
 
   test('получасовой пояс подписывается с минутами', () {

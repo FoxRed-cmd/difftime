@@ -4,9 +4,9 @@ import '../data/city_search.dart';
 import '../domain/city.dart';
 import '../domain/screen_state.dart';
 
-/// Нижняя панель выбора города с поиском по названию.
-class CityPickerSheet extends StatefulWidget {
-  const CityPickerSheet({
+/// Нижняя панель поиска города: поле ввода и подсказки с регионами и временем.
+class CitySearchSheet extends StatefulWidget {
+  const CitySearchSheet({
     super.key,
     required this.cities,
     required this.clock,
@@ -18,10 +18,10 @@ class CityPickerSheet extends StatefulWidget {
   final String title;
 
   @override
-  State<CityPickerSheet> createState() => _CityPickerSheetState();
+  State<CitySearchSheet> createState() => _CitySearchSheetState();
 }
 
-class _CityPickerSheetState extends State<CityPickerSheet> {
+class _CitySearchSheetState extends State<CitySearchSheet> {
   String _query = '';
 
   @override

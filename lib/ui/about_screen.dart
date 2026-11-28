@@ -95,6 +95,11 @@ class _AboutScreenState extends State<AboutScreen> {
               'Данные о городах: GeoNames, CC BY 4.0',
               style: theme.textTheme.titleMedium,
             ),
+            const SizedBox(height: 4),
+            Text(
+              '© GeoNames.org, 2026',
+              style: theme.textTheme.bodyMedium,
+            ),
             const SizedBox(height: 8),
             _LinkButton(
               label: 'GeoNames.org',

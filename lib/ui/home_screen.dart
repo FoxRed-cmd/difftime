@@ -8,9 +8,23 @@ import '../domain/city.dart';
 import '../domain/screen_state.dart';
 import 'about_screen.dart';
 import 'city_field.dart';
-import 'city_picker_sheet.dart';
+import 'city_search_sheet.dart';
 import 'conversion_table.dart';
 import 'difference_banner.dart';
+
+/// Поле главного экрана, в котором выбирается город.
+enum CitySlot {
+  first('Первый город'),
+  second('Второй город');
+
+  const CitySlot(this.label);
+
+  /// Подпись поля: «Первый город» или «Второй город».
+  final String label;
+}
+
+/// Пункт меню главного экрана.
+enum _MenuAction { about }
 
 /// Главный экран: два поля выбора города и текущее время в них.
 class HomeScreen extends StatefulWidget {
@@ -54,6 +68,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   DateTime _readClock() => (widget.clock ?? DateTime.now)();
 
+  City? _cityIn(CitySlot slot) => switch (slot) {
+    CitySlot.first => _first,
+    CitySlot.second => _second,
+  };
+
+  void _setCity(CitySlot slot, City? city) {
+    switch (slot) {
+      case CitySlot.first:
+        _first = city;
+      case CitySlot.second:
+        _second = city;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -68,26 +96,25 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  Future<void> _pickCity({required bool first}) async {
+  Future<void> _selectCity(CitySlot slot) async {
     final selected = await showModalBottomSheet<City>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => CityPickerSheet(
+      builder: (context) => CitySearchSheet(
         cities: widget.repository.all,
         clock: () => _now,
-        title: first ? 'Первый город' : 'Второй город',
+        title: slot.label,
       ),
     );
     if (selected == null || !mounted) {
       return;
     }
-    setState(() {
-      if (first) {
-        _first = selected;
-      } else {
-        _second = selected;
-      }
-    });
+    setState(() => _setCity(slot, selected));
+    await _saveSelection();
+  }
+
+  Future<void> _clearCity(CitySlot slot) async {
+    setState(() => _setCity(slot, null));
     await _saveSelection();
   }
 
@@ -106,10 +133,20 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Поле слота [slot] со временем [moment]; `null` — город не выбран.
+  Widget _buildCityField(CitySlot slot, CityMoment? moment) {
+    return CityField(
+      label: slot.label,
+      moment: moment,
+      onTap: () => unawaited(_selectCity(slot)),
+      onClear: () => unawaited(_clearCity(slot)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final first = _first;
-    final second = _second;
+    final first = _cityIn(CitySlot.first);
+    final second = _cityIn(CitySlot.second);
     final screenState = first != null && second != null
         ? buildScreenState(first: first, second: second, now: _now)
         : null;
@@ -124,10 +161,20 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Разница времени'),
         actions: [
-          IconButton(
-            tooltip: 'О приложении',
-            icon: const Icon(Icons.info_outline),
-            onPressed: _openAbout,
+          PopupMenuButton<_MenuAction>(
+            tooltip: 'Меню',
+            onSelected: (action) {
+              switch (action) {
+                case _MenuAction.about:
+                  _openAbout();
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: _MenuAction.about,
+                child: Text('О приложении'),
+              ),
+            ],
           ),
         ],
       ),
@@ -135,25 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            CityField(
-              label: 'Первый город',
-              moment: firstMoment,
-              onTap: () => _pickCity(first: true),
-              onClear: () {
-                setState(() => _first = null);
-                unawaited(_saveSelection());
-              },
-            ),
+            _buildCityField(CitySlot.first, firstMoment),
             const SizedBox(height: 12),
-            CityField(
-              label: 'Второй город',
-              moment: secondMoment,
-              onTap: () => _pickCity(first: false),
-              onClear: () {
-                setState(() => _second = null);
-                unawaited(_saveSelection());
-              },
-            ),
+            _buildCityField(CitySlot.second, secondMoment),
             const SizedBox(height: 24),
             if (screenState == null || first == null || second == null)
               const Padding(
