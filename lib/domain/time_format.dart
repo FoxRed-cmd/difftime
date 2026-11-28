@@ -29,3 +29,35 @@ String formatZoneLabel(tz.TZDateTime local) {
 
 /// Аббревиатуры, которые понятны русскоязычному пользователю.
 const _meaningfulAbbreviations = {'MSK'};
+
+/// Знаковая разница во времени: `+2 часа`, `−9 часов`, `0`.
+///
+/// [minutes] — разность смещений часовых поясов: положительная, когда
+/// второй город впереди первого.
+String formatDifference(int minutes) {
+  if (minutes == 0) {
+    return '0';
+  }
+  final sign = minutes < 0 ? '\u2212' : '+';
+  final absolute = minutes.abs();
+  final hours = absolute ~/ 60;
+  final rest = absolute % 60;
+  final parts = <String>[
+    if (hours > 0) '$hours ${pluralRu(hours, 'час', 'часа', 'часов')}',
+    if (rest > 0) '$rest ${pluralRu(rest, 'минута', 'минуты', 'минут')}',
+  ];
+  return '$sign${parts.join(' ')}';
+}
+
+/// Русское склонение по числу: `1 час`, `2 часа`, `5 часов`.
+String pluralRu(int n, String one, String few, String many) {
+  final mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 14) {
+    return many;
+  }
+  return switch (n % 10) {
+    1 => one,
+    2 || 3 || 4 => few,
+    _ => many,
+  };
+}
