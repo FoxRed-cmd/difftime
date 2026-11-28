@@ -1,0 +1,123 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import 'package:time_shift/domain/city.dart';
+import 'package:time_shift/domain/screen_state.dart';
+
+City city({
+  required int id,
+  required String name,
+  required String region,
+  required String timeZoneId,
+  int population = 0,
+}) {
+  return City(
+    id: id,
+    name: name,
+    nameLatin: name,
+    country: 'RU',
+    region: region,
+    latitude: 0,
+    longitude: 0,
+    population: population,
+    timeZoneId: timeZoneId,
+  );
+}
+
+final moscow = city(
+  id: 1,
+  name: 'Москва',
+  region: 'Москва',
+  timeZoneId: 'Europe/Moscow',
+);
+final anadyr = city(
+  id: 2,
+  name: 'Анадырь',
+  region: 'Чукотский автономный округ',
+  timeZoneId: 'Asia/Anadyr',
+);
+final kaliningrad = city(
+  id: 3,
+  name: 'Калининград',
+  region: 'Калининградская область',
+  timeZoneId: 'Europe/Kaliningrad',
+);
+
+void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
+  test('время в городах берётся из их часовых поясов', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: anadyr,
+      now: DateTime.utc(2026, 6, 1, 9, 5),
+    );
+
+    expect(state.first.clock, '12:05');
+    expect(state.second.clock, '21:05');
+  });
+
+  test('подпись пояса Москвы содержит смещение и аббревиатуру', () {
+    final state = buildScreenState(
+      first: moscow,
+      second: anadyr,
+      now: DateTime.utc(2026, 6, 1, 9, 5),
+    );
+
+    expect(state.first.zoneLabel, 'UTC +3, MSK');
+  });
+
+  test('подпись пояса Анадыря без аббревиатуры', () {
+    final state = buildScreenState(
+      first: anadyr,
+      second: moscow,
+      now: DateTime.utc(2026, 6, 1, 9, 5),
+    );
+
+    expect(state.first.zoneLabel, 'UTC +12');
+  });
+
+  test('подпись пояса Калининграда без аббревиатуры восточноевропейского '
+      'времени', () {
+    final state = buildScreenState(
+      first: kaliningrad,
+      second: moscow,
+      now: DateTime.utc(2026, 6, 1, 9, 5),
+    );
+
+    expect(state.first.zoneLabel, 'UTC +2');
+  });
+
+  test('момент города сохраняет исходный абсолютный момент', () {
+    final now = DateTime.utc(2026, 1, 15, 23, 40);
+    final state = buildScreenState(first: moscow, second: anadyr, now: now);
+
+    expect(
+      state.first.local.millisecondsSinceEpoch,
+      now.millisecondsSinceEpoch,
+    );
+    expect(
+      state.second.local.millisecondsSinceEpoch,
+      now.millisecondsSinceEpoch,
+    );
+    expect(state.first.local, isA<tz.TZDateTime>());
+  });
+
+  test('получасовой пояс подписывается с минутами', () {
+    final kolkata = city(
+      id: 4,
+      name: 'Калькутта',
+      region: 'Западная Бенгалия',
+      timeZoneId: 'Asia/Kolkata',
+    );
+
+    final state = buildScreenState(
+      first: kolkata,
+      second: moscow,
+      now: DateTime.utc(2026, 6, 1, 9, 5),
+    );
+
+    expect(state.first.zoneLabel, 'UTC +5:30');
+  });
+}
