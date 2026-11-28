@@ -25,6 +25,7 @@ void main() {
     expect(find.text('Версия приложения 1.0.0'), findsOneWidget);
     expect(find.text('База часовых поясов: 2026e'), findsOneWidget);
     expect(find.text('Данные о городах: GeoNames, CC BY 4.0'), findsOneWidget);
+    expect(find.text('© GeoNames.org, 2026'), findsOneWidget);
   });
 
   testWidgets('экран помечает, что данные модифицированы', (tester) async {
