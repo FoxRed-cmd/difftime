@@ -7,6 +7,7 @@ import '../domain/city.dart';
 import '../domain/screen_state.dart';
 import 'city_field.dart';
 import 'city_picker_sheet.dart';
+import 'difference_banner.dart';
 
 /// Главный экран: два поля выбора города и текущее время в них.
 class HomeScreen extends StatefulWidget {
@@ -121,7 +122,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-              ),
+              )
+            else
+              DifferenceBanner(state: screenState),
           ],
         ),
       ),

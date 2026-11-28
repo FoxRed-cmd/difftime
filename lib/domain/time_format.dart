@@ -39,6 +39,11 @@ String formatDifference(int minutes) {
     return '0';
   }
   final sign = minutes < 0 ? '\u2212' : '+';
+  return '$sign${formatDifferenceAmount(minutes)}';
+}
+
+/// Величина разницы без знака: `2 часа`, `5 часов 30 минут`.
+String formatDifferenceAmount(int minutes) {
   final absolute = minutes.abs();
   final hours = absolute ~/ 60;
   final rest = absolute % 60;
@@ -46,7 +51,7 @@ String formatDifference(int minutes) {
     if (hours > 0) '$hours ${pluralRu(hours, 'час', 'часа', 'часов')}',
     if (rest > 0) '$rest ${pluralRu(rest, 'минута', 'минуты', 'минут')}',
   ];
-  return '$sign${parts.join(' ')}';
+  return parts.join(' ');
 }
 
 /// Русское склонение по числу: `1 час`, `2 часа`, `5 часов`.
