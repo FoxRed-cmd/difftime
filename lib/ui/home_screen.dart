@@ -1,0 +1,130 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../data/city_repository.dart';
+import '../domain/city.dart';
+import '../domain/screen_state.dart';
+import 'city_field.dart';
+import 'city_picker_sheet.dart';
+
+/// Главный экран: два поля выбора города и текущее время в них.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({
+    super.key,
+    required this.repository,
+    this.initialFirst,
+    this.initialSecond,
+    this.clock,
+  });
+
+  final CityRepository repository;
+
+  /// Город верхнего поля при открытии экрана.
+  final City? initialFirst;
+
+  /// Город нижнего поля при открытии экрана.
+  final City? initialSecond;
+
+  /// Источник текущего момента; в тестах подставляется фиксированное время.
+  final DateTime Function()? clock;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late City? _first = widget.initialFirst;
+  late City? _second = widget.initialSecond;
+  late DateTime _now = _readClock();
+  Timer? _timer;
+
+  DateTime _readClock() => (widget.clock ?? DateTime.now)();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => _now = _readClock());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _pickCity({required bool first}) async {
+    final selected = await showModalBottomSheet<City>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => CityPickerSheet(
+        cities: widget.repository.all,
+        clock: () => _now,
+        title: first ? 'Первый город' : 'Второй город',
+      ),
+    );
+    if (selected == null || !mounted) {
+      return;
+    }
+    setState(() {
+      if (first) {
+        _first = selected;
+      } else {
+        _second = selected;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final first = _first;
+    final second = _second;
+    final screenState = first != null && second != null
+        ? buildScreenState(first: first, second: second, now: _now)
+        : null;
+    final firstMoment =
+        screenState?.first ??
+        (first == null ? null : cityMomentAt(first, _now));
+    final secondMoment =
+        screenState?.second ??
+        (second == null ? null : cityMomentAt(second, _now));
+    final bothSelected = screenState != null;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Разница времени')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            CityField(
+              label: 'Первый город',
+              moment: firstMoment,
+              onTap: () => _pickCity(first: true),
+              onClear: () => setState(() => _first = null),
+            ),
+            const SizedBox(height: 12),
+            CityField(
+              label: 'Второй город',
+              moment: secondMoment,
+              onTap: () => _pickCity(first: false),
+              onClear: () => setState(() => _second = null),
+            ),
+            const SizedBox(height: 24),
+            if (!bothSelected)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    'Выберите два города',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
