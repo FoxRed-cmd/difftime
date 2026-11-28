@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/city_repository.dart';
 import '../domain/city.dart';
 import '../domain/screen_state.dart';
+import 'about_screen.dart';
 import 'city_field.dart';
 import 'city_picker_sheet.dart';
 import 'conversion_table.dart';
@@ -17,6 +18,7 @@ class HomeScreen extends StatefulWidget {
     this.initialFirst,
     this.initialSecond,
     this.clock,
+    this.aboutScreenBuilder,
   });
 
   final CityRepository repository;
@@ -29,6 +31,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Источник текущего момента; в тестах подставляется фиксированное время.
   final DateTime Function()? clock;
+
+  /// Сборка экрана «О приложении»; в тестах подставляется с готовой версией,
+  /// чтобы не обращаться к каналам платформы.
+  final WidgetBuilder? aboutScreenBuilder;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -78,6 +84,14 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _openAbout() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: widget.aboutScreenBuilder ?? (context) => const AboutScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final first = _first;
@@ -93,7 +107,16 @@ class _HomeScreenState extends State<HomeScreen> {
         (second == null ? null : cityMomentAt(second, _now));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Разница времени')),
+      appBar: AppBar(
+        title: const Text('Разница времени'),
+        actions: [
+          IconButton(
+            tooltip: 'О приложении',
+            icon: const Icon(Icons.info_outline),
+            onPressed: _openAbout,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
