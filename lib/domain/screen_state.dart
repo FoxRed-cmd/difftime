@@ -26,10 +26,22 @@ class CityMoment {
 
 /// Состояние экрана для двух городов в конкретный момент.
 class ScreenState {
-  const ScreenState({required this.first, required this.second});
+  const ScreenState({
+    required this.first,
+    required this.second,
+    required this.differenceMinutes,
+    required this.differenceLabel,
+  });
 
   final CityMoment first;
   final CityMoment second;
+
+  /// Разность смещений поясов в текущем моменте:
+  /// `second.offset − first.offset`, в минутах.
+  final int differenceMinutes;
+
+  /// Знаковая разница для показа: `+2 часа`, `−9 часов`, `0`.
+  final String differenceLabel;
 }
 
 /// Время города [city] в момент [now].
@@ -52,8 +64,15 @@ ScreenState buildScreenState({
   required City second,
   required DateTime now,
 }) {
+  final firstMoment = cityMomentAt(first, now);
+  final secondMoment = cityMomentAt(second, now);
+  final differenceMinutes =
+      secondMoment.local.timeZoneOffset.inMinutes -
+      firstMoment.local.timeZoneOffset.inMinutes;
   return ScreenState(
-    first: cityMomentAt(first, now),
-    second: cityMomentAt(second, now),
+    first: firstMoment,
+    second: secondMoment,
+    differenceMinutes: differenceMinutes,
+    differenceLabel: formatDifference(differenceMinutes),
   );
 }
