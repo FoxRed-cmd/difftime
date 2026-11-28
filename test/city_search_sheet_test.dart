@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:time_shift/domain/city.dart';
-import 'package:time_shift/ui/city_picker_sheet.dart';
+import 'package:time_shift/ui/city_search_sheet.dart';
 
 City city({
   required int id,
@@ -39,11 +39,11 @@ final kirovKaluga = city(
 
 final fixedNow = DateTime.utc(2026, 6, 1, 9, 5);
 
-Future<void> pumpPicker(WidgetTester tester) async {
+Future<void> pumpSearchSheet(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: CityPickerSheet(
+        body: CitySearchSheet(
           cities: [kirovRegion, kirovKaluga],
           clock: () => fixedNow,
         ),
@@ -59,7 +59,7 @@ void main() {
   testWidgets('пустой запрос показывает подсказку, а не весь справочник', (
     tester,
   ) async {
-    await pumpPicker(tester);
+    await pumpSearchSheet(tester);
 
     expect(find.text('Начните вводить название города'), findsOneWidget);
     expect(find.text('Киров · Кировская область'), findsNothing);
@@ -68,7 +68,7 @@ void main() {
   testWidgets('по запросу видны оба Кирова с регионами и временем', (
     tester,
   ) async {
-    await pumpPicker(tester);
+    await pumpSearchSheet(tester);
 
     await tester.enterText(find.byType(TextField), 'киров');
     await tester.pump();
@@ -79,7 +79,7 @@ void main() {
   });
 
   testWidgets('запрос без совпадений не ломает экран', (tester) async {
-    await pumpPicker(tester);
+    await pumpSearchSheet(tester);
 
     await tester.enterText(find.byType(TextField), 'Атлантида');
     await tester.pump();
