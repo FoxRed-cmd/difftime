@@ -24,32 +24,37 @@ class CityMoment {
   final String zoneLabel;
 }
 
+/// Одна сторона строки таблицы: город в момент этой строки.
+class ConversionSide {
+  const ConversionSide({
+    required this.local,
+    required this.clock,
+    required this.weekday,
+  });
+
+  /// Момент строки в часовом поясе этой стороны.
+  final tz.TZDateTime local;
+
+  /// `ЧЧ:ММ`.
+  final String clock;
+
+  /// Сокращённый день недели (`Пн`…`Вс`).
+  final String weekday;
+}
+
 /// Строка таблицы пересчёта: один и тот же абсолютный момент в обоих поясах.
 class ConversionRow {
   const ConversionRow({
-    required this.firstLocal,
-    required this.secondLocal,
-    required this.firstClock,
-    required this.secondClock,
-    required this.firstWeekday,
-    required this.secondWeekday,
+    required this.first,
+    required this.second,
     required this.isCurrent,
   });
 
-  final tz.TZDateTime firstLocal;
-  final tz.TZDateTime secondLocal;
+  /// Первый город в момент строки.
+  final ConversionSide first;
 
-  /// `ЧЧ:ММ` в первом городе.
-  final String firstClock;
-
-  /// `ЧЧ:ММ` во втором городе.
-  final String secondClock;
-
-  /// Сокращённый день недели в первом городе (`Пн`…`Вс`).
-  final String firstWeekday;
-
-  /// Сокращённый день недели во втором городе.
-  final String secondWeekday;
+  /// Второй город в тот же момент.
+  final ConversionSide second;
 
   /// Строка содержит текущий момент.
   final bool isCurrent;
@@ -126,12 +131,16 @@ ConversionRow _rowAt(
   final secondLocal = tz.TZDateTime.from(moment, secondLocation);
   final rowEnd = moment.add(const Duration(hours: 1));
   return ConversionRow(
-    firstLocal: firstLocal,
-    secondLocal: secondLocal,
-    firstClock: formatClock(firstLocal),
-    secondClock: formatClock(secondLocal),
-    firstWeekday: weekdayShort(firstLocal),
-    secondWeekday: weekdayShort(secondLocal),
+    first: ConversionSide(
+      local: firstLocal,
+      clock: formatClock(firstLocal),
+      weekday: weekdayShort(firstLocal),
+    ),
+    second: ConversionSide(
+      local: secondLocal,
+      clock: formatClock(secondLocal),
+      weekday: weekdayShort(secondLocal),
+    ),
     isCurrent: !now.isBefore(moment) && now.isBefore(rowEnd),
   );
 }

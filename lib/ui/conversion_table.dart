@@ -77,11 +77,11 @@ class _ConversionRowView extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text('${row.firstWeekday} ${row.firstClock}', style: style),
+            child: Text('${row.first.weekday} ${row.first.clock}', style: style),
           ),
           Expanded(
             child: Text(
-              '${row.secondWeekday} ${row.secondClock}',
+              '${row.second.weekday} ${row.second.clock}',
               style: style,
             ),
           ),
