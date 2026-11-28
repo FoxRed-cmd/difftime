@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'package:time_shift/data/city_repository.dart';
 import 'package:time_shift/domain/city.dart';
+import 'package:time_shift/ui/about_screen.dart';
 import 'package:time_shift/ui/home_screen.dart';
 
 City city({
@@ -98,4 +99,36 @@ void main() {
 
     expect(find.text('Выберите два города'), findsOneWidget);
   });
+
+  testWidgets(
+    'из главного экрана открывается «О приложении» и можно вернуться',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeScreen(
+            repository: repository,
+            clock: () => fixedNow,
+            aboutScreenBuilder: (context) => AboutScreen(
+              appVersion: '1.0.0',
+              launchLink: (uri) async => true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byTooltip('О приложении'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Данные о городах: GeoNames, CC BY 4.0'),
+        findsOneWidget,
+      );
+      expect(find.text('Версия приложения 1.0.0'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Выберите два города'), findsOneWidget);
+    },
+  );
 }
