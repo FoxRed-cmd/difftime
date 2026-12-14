@@ -26,7 +26,7 @@ Android-приложение на Flutter: показывает текущее �
 Нужен Android 7.0 (API 24) и новее. Установка через `adb`:
 
 ```bash
-adb install -r time_shift-v0.0.1.apk
+adb install -r difftime-v0.0.1.apk
 ```
 
 ## Требования для разработки
@@ -87,7 +87,7 @@ git push origin v0.0.2
 
 Release подписывается локальным keystore, который **не хранится в репозитории**:
 
-- keystore: `~/.config/time_shift/time_shift.jks`;
+- keystore: `~/.config/difftime/difftime.jks`;
 - параметры: `android/key.properties` (в `.gitignore`, вместе с `*.jks` и
   `*.keystore`).
 
@@ -98,18 +98,18 @@ Release подписывается локальным keystore, который *
 Создать новый keystore и файл параметров:
 
 ```bash
-mkdir -p ~/.config/time_shift
+mkdir -p ~/.config/difftime
 keytool -genkeypair -v -storetype PKCS12 \
-  -keystore ~/.config/time_shift/time_shift.jks \
-  -alias time_shift -keyalg RSA -keysize 2048 -validity 10000
+  -keystore ~/.config/difftime/difftime.jks \
+  -alias difftime -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 ```properties
 # android/key.properties
 storePassword=<пароль>
 keyPassword=<пароль>
-keyAlias=time_shift
-storeFile=/home/<user>/.config/time_shift/time_shift.jks
+keyAlias=difftime
+storeFile=/home/<user>/.config/difftime/difftime.jks
 ```
 
 Проверить подпись собранного APK:
@@ -125,10 +125,10 @@ apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
 
 | Секрет | Значение |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 ~/.config/time_shift/time_shift.jks` |
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 ~/.config/difftime/difftime.jks` |
 | `ANDROID_STORE_PASSWORD` | пароль хранилища |
 | `ANDROID_KEY_PASSWORD` | пароль ключа |
-| `ANDROID_KEY_ALIAS` | `time_shift` |
+| `ANDROID_KEY_ALIAS` | `difftime` |
 
 Если секретов нет, CI соберёт APK на debug-ключе и предупредит об этом в логе.
 

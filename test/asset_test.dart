@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'package:time_shift/data/city_repository.dart';
+import 'package:difftime/data/city_repository.dart';
 
 /// Проверка настоящего ассета, а не справочника из нескольких строк в тесте:
 /// так ловится рассинхрон данных с базой поясов, который иначе всплыл бы

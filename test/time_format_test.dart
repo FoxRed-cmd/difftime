@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:time_shift/domain/time_format.dart';
+import 'package:difftime/domain/time_format.dart';
 
 void main() {
   test('положительная разница в целых часах', () {

@@ -16,7 +16,7 @@ Future<void> main() async {
   final saved = await store.load();
   final selected = resolveSelectedCities(saved, repository);
   runApp(
-    TimeShiftApp(
+    DifftimeApp(
       repository: repository,
       store: store,
       initialFirst: selected.first,

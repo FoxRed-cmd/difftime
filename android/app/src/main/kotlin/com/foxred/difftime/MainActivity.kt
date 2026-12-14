@@ -1,4 +1,4 @@
-package com.example.time_shift
+package com.foxred.difftime
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:time_shift/data/city_repository.dart';
-import 'package:time_shift/data/selection_store.dart';
-import 'package:time_shift/domain/city.dart';
+import 'package:difftime/data/city_repository.dart';
+import 'package:difftime/data/selection_store.dart';
+import 'package:difftime/domain/city.dart';
 
 City city({required int id, required String name, required String timeZoneId}) {
   return City(

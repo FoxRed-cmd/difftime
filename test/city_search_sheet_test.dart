@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
-import 'package:time_shift/domain/city.dart';
-import 'package:time_shift/ui/city_search_sheet.dart';
+import 'package:difftime/domain/city.dart';
+import 'package:difftime/ui/city_search_sheet.dart';
 
 City city({
   required int id,

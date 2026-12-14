@@ -1,6 +1,6 @@
 {
-    "name": "time_shift",
-    "short_name": "time_shift",
+    "name": "difftime",
+    "short_name": "difftime",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

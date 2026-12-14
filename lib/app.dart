@@ -6,8 +6,8 @@ import 'domain/city.dart';
 import 'ui/home_screen.dart';
 
 /// Корневой виджет приложения.
-class TimeShiftApp extends StatelessWidget {
-  const TimeShiftApp({
+class DifftimeApp extends StatelessWidget {
+  const DifftimeApp({
     super.key,
     required this.repository,
     this.store,

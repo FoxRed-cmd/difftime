@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:time_shift/ui/about_screen.dart';
+import 'package:difftime/ui/about_screen.dart';
 
 Widget aboutScreen({String version = '1.0.0', void Function(Uri)? onOpen}) {
   return MaterialApp(

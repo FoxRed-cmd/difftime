@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:time_shift/ui/about_screen.dart';
+import 'package:difftime/ui/about_screen.dart';
 
 /// Версия пакета `timezone` → версия поставляемой им базы часовых поясов.
 ///

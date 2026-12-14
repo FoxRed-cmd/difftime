@@ -1,4 +1,4 @@
-# time_shift
+# difftime
 
 Flutter-приложение. Инструкции для агентов — ниже, детали проекта смотри в `README.md`, `pubspec.yaml` и `lib/`.
 

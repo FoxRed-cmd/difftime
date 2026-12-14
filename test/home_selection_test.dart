@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
-import 'package:time_shift/data/city_repository.dart';
-import 'package:time_shift/data/selection_store.dart';
-import 'package:time_shift/domain/city.dart';
-import 'package:time_shift/app.dart';
-import 'package:time_shift/ui/home_screen.dart';
+import 'package:difftime/data/city_repository.dart';
+import 'package:difftime/data/selection_store.dart';
+import 'package:difftime/domain/city.dart';
+import 'package:difftime/app.dart';
+import 'package:difftime/ui/home_screen.dart';
 
 City city({required int id, required String name, required String timeZoneId}) {
   return City(
@@ -105,7 +105,7 @@ void main() {
 
   testWidgets('приложение показывает восстановленную пару', (tester) async {
     await tester.pumpWidget(
-      TimeShiftApp(
+      DifftimeApp(
         repository: repository,
         store: FakeSelectionStore(),
         initialFirst: moscow,

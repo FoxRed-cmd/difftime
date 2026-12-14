@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:time_shift/data/city_search.dart';
-import 'package:time_shift/domain/city.dart';
+import 'package:difftime/data/city_search.dart';
+import 'package:difftime/domain/city.dart';
 
 City city({
   required int id,
